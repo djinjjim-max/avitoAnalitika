@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      width: 380px;
+      min-height: 300px;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+      padding: 16px;
+    }
+
+    h1 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      background: linear-gradient(135deg, #58a6ff, #bc8cff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 11px;
+      color: #8b949e;
+      margin-bottom: 16px;
+    }
+
+    .status-bar {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .status-dot.ok { background: #3fb950; box-shadow: 0 0 6px #3fb95066; }
+    .status-dot.warn { background: #d29922; box-shadow: 0 0 6px #d2992266; }
+    .status-dot.err { background: #f85149; box-shadow: 0 0 6px #f8514966; }
+
+    .instructions {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .instructions h3 {
+      font-size: 12px;
+      color: #58a6ff;
+      margin-bottom: 6px;
+    }
+
+    .instructions ol {
+      padding-left: 18px;
+      color: #8b949e;
+    }
+
+    .instructions li { margin-bottom: 4px; }
+    .instructions code {
+      background: #0d1117;
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-size: 11px;
+      color: #bc8cff;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #238636, #2ea043);
+      color: #fff;
+    }
+    .btn-primary:hover { box-shadow: 0 4px 12px #23863644; }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, #1f6feb, #388bfd);
+      color: #fff;
+    }
+    .btn-secondary:hover { box-shadow: 0 4px 12px #1f6feb44; }
+
+    .btn-network {
+      background: linear-gradient(135deg, #8957e5, #bc8cff);
+      color: #fff;
+    }
+    .btn-network:hover { box-shadow: 0 4px 12px #8957e544; }
+
+    .log {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 12px;
+      max-height: 150px;
+      overflow-y: auto;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .log-entry { color: #8b949e; }
+    .log-entry.success { color: #3fb950; }
+    .log-entry.error { color: #f85149; }
+    .log-entry.info { color: #58a6ff; }
+
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <h1>🔍 Авито DOM Дампер</h1>
+  <p class="subtitle">Инструмент для сбора DOM-структуры страниц Авито</p>
+
+  <div class="status-bar" id="statusBar">
+    <div class="status-dot warn" id="statusDot"></div>
+    <span id="statusText">Проверяю страницу…</span>
+  </div>
+
+  <div class="instructions">
+    <h3>📋 Какие страницы дампить:</h3>
+    <ol>
+      <li>Откройте <code>avito.ru</code> и войдите в аккаунт</li>
+      <li>Перейдите на <b>«Мои объявления»</b> → нажмите кнопку ниже</li>
+      <li>Откройте <b>статистику любого объявления</b> → нажмите ещё раз</li>
+      <li>Если есть страница со <b>сводной статистикой</b> — тоже сдампите</li>
+    </ol>
+  </div>
+
+  <button class="btn btn-primary" id="btnDumpDOM">
+    📄 Сохранить DOM страницы
+  </button>
+
+  <button class="btn btn-secondary" id="btnDumpFull">
+    📸 Полный дамп (DOM + стили + мета)
+  </button>
+
+  <button class="btn btn-network" id="btnDumpNetwork">
+    🌐 Перехватить сетевые запросы (10 сек)
+  </button>
+
+  <div class="log" id="log"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
